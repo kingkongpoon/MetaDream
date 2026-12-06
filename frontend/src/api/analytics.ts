@@ -1,4 +1,4 @@
-// 站点分析数据来自后端读取的 OpenTelemetry 导出文件。
+// 站点分析数据来自后端读取的 OpenTelemetry 导出文件（traces / metrics / logs）。
 // 开发环境由 vite.config.ts 的 server.proxy 转发 /api 到后端；
 // 生产环境可通过 VITE_API_BASE_URL 指向后端地址。
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? ''
@@ -105,8 +105,79 @@ export interface SiteAnalytics {
   traces: TraceSummary[]
 }
 
-export async function fetchSiteAnalytics(): Promise<SiteAnalytics> {
-  const response = await fetch(`${API_BASE}/api/analytics/site`, { cache: 'no-store' })
+export interface LatencyBucket {
+  lower_ms: number
+  upper_ms: number | null
+  count: number
+}
+
+export interface MetricRouteStat {
+  method: string
+  route: string
+  count: number
+  total_ms: number
+  avg_ms: number
+  min_ms: number
+  max_ms: number
+  statuses: CountItem[]
+}
+
+export interface ActiveRequestItem {
+  method: string
+  count: number
+}
+
+export interface MetricsSummary {
+  total_requests: number
+  routes: number
+  errors: number
+  success_rate: number
+  avg_ms: number
+  p50_ms: number
+  p95_ms: number
+  min_ms: number
+  max_ms: number
+  active_requests: number
+}
+
+export interface SiteMetrics {
+  meta: AnalyticsMeta
+  summary: MetricsSummary
+  buckets: LatencyBucket[]
+  routes: MetricRouteStat[]
+  active: ActiveRequestItem[]
+}
+
+export interface LogEntry {
+  time: string | null
+  observed_time: string | null
+  severity: string
+  severity_number: number
+  service: string
+  body: string
+  attributes: Record<string, unknown>
+  trace_id: string | null
+  span_id: string | null
+}
+
+export interface LogsSummary {
+  total: number
+  returned: number
+  errors: number
+  warnings: number
+  info: number
+  debug: number
+}
+
+export interface SiteLogs {
+  meta: AnalyticsMeta
+  summary: LogsSummary
+  severities: CountItem[]
+  logs: LogEntry[]
+}
+
+async function fetchJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, { cache: 'no-store' })
   if (!response.ok) {
     let detail = `请求失败（${response.status}）`
     try {
@@ -117,5 +188,17 @@ export async function fetchSiteAnalytics(): Promise<SiteAnalytics> {
     }
     throw new Error(detail)
   }
-  return response.json()
+  return response.json() as Promise<T>
+}
+
+export function fetchSiteAnalytics(): Promise<SiteAnalytics> {
+  return fetchJson<SiteAnalytics>('/api/analytics/site')
+}
+
+export function fetchSiteMetrics(): Promise<SiteMetrics> {
+  return fetchJson<SiteMetrics>('/api/analytics/metrics')
+}
+
+export function fetchSiteLogs(): Promise<SiteLogs> {
+  return fetchJson<SiteLogs>('/api/analytics/logs')
 }

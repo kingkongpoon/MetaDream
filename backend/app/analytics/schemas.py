@@ -106,3 +106,76 @@ class SiteAnalytics(BaseModel):
     series: list[SeriesPoint]
     span_breakdown: list[SpanStat]
     traces: list[TraceSummary]
+
+
+class LatencyBucket(BaseModel):
+    """直方图中的一个耗时区间；上限为 None 表示正无穷。"""
+
+    lower_ms: float
+    upper_ms: float | None
+    count: int
+
+
+class MetricRouteStat(BaseModel):
+    method: str
+    route: str
+    count: int
+    total_ms: float
+    avg_ms: float
+    min_ms: float
+    max_ms: float
+    statuses: list[CountItem]
+
+
+class ActiveRequestItem(BaseModel):
+    method: str
+    count: int
+
+
+class MetricsSummary(BaseModel):
+    total_requests: int
+    routes: int
+    errors: int
+    success_rate: float
+    avg_ms: float
+    p50_ms: float
+    p95_ms: float
+    min_ms: float
+    max_ms: float
+    active_requests: int
+
+
+class SiteMetrics(BaseModel):
+    meta: AnalyticsMeta
+    summary: MetricsSummary
+    buckets: list[LatencyBucket]
+    routes: list[MetricRouteStat]
+    active: list[ActiveRequestItem]
+
+
+class LogEntry(BaseModel):
+    time: datetime | None
+    observed_time: datetime | None
+    severity: str
+    severity_number: int
+    service: str
+    body: str
+    attributes: dict[str, Any]
+    trace_id: str | None
+    span_id: str | None
+
+
+class LogsSummary(BaseModel):
+    total: int
+    returned: int
+    errors: int
+    warnings: int
+    info: int
+    debug: int
+
+
+class SiteLogs(BaseModel):
+    meta: AnalyticsMeta
+    summary: LogsSummary
+    severities: list[CountItem]
+    logs: list[LogEntry]

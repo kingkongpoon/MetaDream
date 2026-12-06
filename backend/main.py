@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.access_log import AccessLogMiddleware
 from app.analytics.router import router as analytics_router
 from app.chat.router import router as chat_router
 from app.config import get_settings
@@ -32,6 +33,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(AccessLogMiddleware)
 
 app.include_router(chat_router)
 app.include_router(analytics_router)

@@ -1,16 +1,46 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import ProfileIcon from '../../components/profile/ProfileIcon.vue'
 import { formatDateTime, formatMs, shortId } from '../../components/analytics/format'
 import { loadSiteAnalytics, useSiteAnalytics } from '../../composables/useSiteAnalytics'
 
-const { data, loading, error, reload } = useSiteAnalytics()
+const { data, metrics, logs, loading, error, metricsError, logsError, reload } =
+  useSiteAnalytics()
+const route = useRoute()
 
 const tabs = [
   { label: '概览', to: '/analytics/overview' },
   { label: '接口', to: '/analytics/endpoints' },
   { label: '调用追踪', to: '/analytics/traces' },
+  { label: '指标', to: '/analytics/metrics' },
+  { label: '日志', to: '/analytics/logs' },
 ]
+
+const activeMeta = computed(() => {
+  if (route.name === 'analytics-metrics') return metrics.value?.meta ?? null
+  if (route.name === 'analytics-logs') return logs.value?.meta ?? null
+  return data.value?.meta ?? null
+})
+
+const activeError = computed(() => {
+  if (route.name === 'analytics-metrics') return metricsError.value
+  if (route.name === 'analytics-logs') return logsError.value
+  return error.value
+})
+
+const activeLabel = computed(() => {
+  if (route.name === 'analytics-metrics') return '指标'
+  if (route.name === 'analytics-logs') return '日志'
+  return '调用链'
+})
+
+// 不同子页面使用不同的数据结构，由 RouterView 传给对应的视图组件。
+const activeData = computed<any>(() => {
+  if (route.name === 'analytics-metrics') return metrics.value
+  if (route.name === 'analytics-logs') return logs.value
+  return data.value
+})
 
 onMounted(() => {
   loadSiteAnalytics()
@@ -22,11 +52,11 @@ onMounted(() => {
     <header class="analytics__head">
       <div class="analytics__title">
         <h1>站点分析</h1>
-        <p>基于 OpenTelemetry 遥测的接口性能与调用链分析</p>
+        <p>基于 OpenTelemetry 遥测的接口性能、调用链、指标与日志分析</p>
       </div>
       <div class="analytics__actions">
-        <span v-if="data" class="analytics__updated">
-          数据更新 {{ formatDateTime(data.meta.updated_at) }}
+        <span v-if="activeMeta" class="analytics__updated">
+          数据更新 {{ formatDateTime(activeMeta.updated_at) }}
         </span>
         <button
           class="analytics__refresh"
@@ -40,17 +70,17 @@ onMounted(() => {
       </div>
     </header>
 
-    <div v-if="data" class="analytics__meta">
-      <span class="analytics__chip">服务 {{ data.meta.service_name }}</span>
+    <div v-if="activeMeta" class="analytics__meta">
+      <span class="analytics__chip">服务 {{ activeMeta.service_name }}</span>
       <span>
-        SDK {{ data.meta.sdk.name }} {{ data.meta.sdk.version }}
-        <template v-if="data.meta.sdk.auto_version">/ auto {{ data.meta.sdk.auto_version }}</template>
+        SDK {{ activeMeta.sdk.name }} {{ activeMeta.sdk.version }}
+        <template v-if="activeMeta.sdk.auto_version">/ auto {{ activeMeta.sdk.auto_version }}</template>
       </span>
-      <span>实例 {{ shortId(data.meta.instance_id, 8) }}</span>
-      <span v-if="data.meta.window_start">
-        采集窗口 {{ formatMs(data.meta.window_ms) }} ms
+      <span>实例 {{ shortId(activeMeta.instance_id, 8) }}</span>
+      <span v-if="activeMeta.window_start">
+        采集窗口 {{ formatMs(activeMeta.window_ms) }} ms
       </span>
-      <span class="analytics__source">{{ data.meta.source }}</span>
+      <span class="analytics__source">{{ activeMeta.source }}</span>
     </div>
 
     <nav class="analytics__tabs" aria-label="站点分析视图">
@@ -65,25 +95,25 @@ onMounted(() => {
       </RouterLink>
     </nav>
 
-    <p v-if="error" class="analytics__error">{{ error }}</p>
+    <p v-if="activeError" class="analytics__error">{{ activeError }}</p>
 
-    <div v-if="loading && !data" class="analytics__state">
+    <div v-if="loading && !activeData" class="analytics__state">
       <span class="analytics__state-icon is-spinning">
         <ProfileIcon name="refresh" :size="20" />
       </span>
-      <p class="analytics__state-title">正在读取遥测数据…</p>
-      <p class="analytics__state-text">从后端聚合 telemetry.json 中的 spans。</p>
+      <p class="analytics__state-title">正在读取{{ activeLabel }}数据…</p>
+      <p class="analytics__state-text">从后端聚合 OpenTelemetry 导出的遥测文件。</p>
     </div>
 
-    <div v-else-if="error && !data" class="analytics__state">
+    <div v-else-if="activeError && !activeData" class="analytics__state">
       <span class="analytics__state-icon is-error"><ProfileIcon name="cloud-off" :size="20" /></span>
-      <p class="analytics__state-title">暂时无法加载站点分析</p>
-      <p class="analytics__state-text">{{ error }}</p>
+      <p class="analytics__state-title">暂时无法加载{{ activeLabel }}数据</p>
+      <p class="analytics__state-text">{{ activeError }}</p>
       <button class="analytics__retry" type="button" @click="reload">重新加载</button>
     </div>
 
-    <RouterView v-else-if="data" v-slot="{ Component }">
-      <component :is="Component" :data="data" />
+    <RouterView v-else-if="activeData" v-slot="{ Component }">
+      <component :is="Component" :data="activeData" />
     </RouterView>
   </section>
 </template>

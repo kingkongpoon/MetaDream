@@ -73,23 +73,28 @@ curl -X POST http://127.0.0.1:8000/api/chat \
 
 ### 站点分析
 
-`GET /api/analytics/site`
+后端按数据类型拆成三个接口，分别读取 `backend/otel/data/` 下的三个文件：
 
-读取 `backend/otel/data/telemetry.json`（OpenTelemetry 导出的 OTLP JSON），聚合为工作台「站点分析」页面所需的数据。每次请求都会重新读取文件，前端点击「刷新」即可拿到最新内容。
+| 接口 | 数据文件 | 内容 |
+| --- | --- | --- |
+| `GET /api/analytics/site` | `traces.json` | 调用链、请求数、延迟分位、接口明细 |
+| `GET /api/analytics/metrics` | `metrics.json` | 请求耗时直方图、接口指标、活跃请求 |
+| `GET /api/analytics/logs` | `logs.json` | 日志记录、级别分布 |
+
+每次请求都会重新读取文件，前端点击「刷新」即可拿到最新内容。文件由 OpenTelemetry 导出，格式为 OTLP JSON，支持单个 JSON 对象或 NDJSON（每行一个导出批次）。
 
 ```bash
 curl http://127.0.0.1:8000/api/analytics/site
+curl http://127.0.0.1:8000/api/analytics/metrics
+curl http://127.0.0.1:8000/api/analytics/logs
 ```
 
-**数据来源**
+**traces（/site）**
 
-- 遥测文件由 OpenTelemetry 自动埋点导出，典型 span 包括：
-  - HTTP 服务端 span（`kind=2`）：记录 `http.request.method`、`http.route`、`url.path`、`http.response.status_code`、`server.address` 等属性。
-  - FastAPI 内部 span：`fastapi.dependencies`、`fastapi.endpoint`、`fastapi.serialization`，用于还原调用链耗时构成。
-- 文件路径固定为 `backend/otel/data/telemetry.json`；`backend/otel/` 已在 `.gitignore` 中，需要单独放置导出文件。
-- 后端不需要额外的 OpenTelemetry Python 依赖，仅使用标准库解析 JSON。
+聚合 `resourceSpans` 中的 span：
 
-**聚合内容**
+- HTTP 服务端 span（`kind=2`）：记录 `http.request.method`、`http.route`、`url.path`、`http.response.status_code` 等属性。
+- FastAPI 内部 span：`fastapi.dependencies`、`fastapi.endpoint`、`fastapi.serialization`，用于还原调用链耗时构成。
 
 | 字段 | 说明 |
 | --- | --- |
@@ -103,8 +108,53 @@ curl http://127.0.0.1:8000/api/analytics/site
 - 请求数、延迟和状态码只统计 HTTP 服务端 span；内部 span 不重复计数。
 - 成功率 = `(请求数 - 错误数) / 请求数`；状态码 ≥ 500 或 span status 为 ERROR 记为错误。
 - 延迟分位采用 nearest-rank 方式计算。
-- 文件不存在返回 `404`，JSON 无法解析或无有效 span 返回 `422`。
-- 没有独立数据库或缓存：`telemetry.json` 是唯一数据源，适合演示和离线分析；实时采集、时间范围筛选与历史留存暂未实现。
+
+**metrics（/metrics）**
+
+聚合 `resourceMetrics` 中的 `http.server.request.duration` 直方图与 `http.server.active_requests`：
+
+| 字段 | 说明 |
+| --- | --- |
+| `meta` | 服务名、实例 ID、SDK 版本、文件更新时间与采集窗口 |
+| `summary` | 请求总数、接口数、错误数、成功率、平均 / P50 / P95 / 最小 / 最大耗时、活跃请求数 |
+| `buckets` | 请求耗时直方图区间（毫秒）与每个区间的请求数 |
+| `routes` | 按「HTTP 方法 + 路由」聚合的请求数、总耗时、平均 / 最小 / 最大耗时与状态码分布 |
+| `active` | 最近一次采样的活跃请求数，按 HTTP 方法拆分 |
+
+- 指标为 OTLP 累计（cumulative）时按属性键保留最新批次；增量（delta）时跨批次累加。
+- P50 / P95 由直方图桶估算，不是精确分位值。
+- `http.server.active_requests` 取每个方法的最新值。
+
+**logs（/logs）**
+
+解析 `resourceLogs` 中的 `logRecords`：
+
+| 字段 | 说明 |
+| --- | --- |
+| `meta` | 服务名、实例 ID、SDK 版本、文件更新时间与日志时间范围 |
+| `summary` | 日志总数、返回条数、错误 / 警告 / 信息 / 调试数量 |
+| `severities` | 按 `severityText` 统计的级别分布 |
+| `logs` | 最近的日志记录（最多 500 条），含时间、级别、正文、属性、trace / span ID |
+
+- `logs.json` 为空文件时返回空结果，不视为错误。
+- 错误统计包含 `ERROR` 与 `FATAL`；警告统计 `WARN`。
+
+**通用规则**
+
+- 文件路径固定为 `backend/otel/data/`；`backend/otel/` 已在 `.gitignore` 中，需要单独放置导出文件。
+- 后端不需要额外的 OpenTelemetry Python 依赖，仅使用标准库解析 JSON。
+- 文件不存在返回 `404`；`traces.json` / `metrics.json` 无法解析或没有有效数据返回 `422`。
+- 没有独立数据库或缓存：三个 JSON 文件是唯一数据源，适合演示和离线分析；实时采集、时间范围筛选与历史留存暂未实现。
+
+### API 访问日志
+
+`backend/app/access_log.py` 中的 `AccessLogMiddleware` 会为每个 HTTP 请求输出一行日志，包含客户端地址、方法、路径（含查询参数）、状态码和耗时：
+
+```text
+2026-12-06 18:04:58 INFO [metadream.access] 127.0.0.1 GET /api/analytics/metrics -> 200 3.66ms
+```
+
+异常请求会以 `logger.exception` 记录完整堆栈并返回 `500`。日志输出到标准输出，随 uvicorn 控制台一起显示。
 
 ## 对话工作区（workspace）
 
@@ -136,8 +186,9 @@ Agent 配备了 4 个工作区工具，**全部限定在该目录内**：
 
 ```
 backend/
-├── main.py              # FastAPI 应用入口、CORS、启动时初始化数据库
+├── main.py              # FastAPI 应用入口、CORS、访问日志、启动时初始化数据库
 ├── app/
+│   ├── access_log.py    # API 访问日志中间件
 │   ├── config.py        # 环境变量配置（三个 agent 独立模型配置）
 │   ├── prompts.py       # 主 agent 与子 agent 的系统提示词 Middleware
 │   ├── agent.py         # 主 Agent（模型、工具、流式调用）
@@ -157,9 +208,12 @@ backend/
 │   │   └── router.py    # /api/projects 路由
 │   └── analytics/
 │       ├── schemas.py   # 站点分析响应模型
-│       ├── service.py   # 解析并聚合 OTLP spans
-│       └── router.py    # GET /api/analytics/site
-├── otel/data/           # OpenTelemetry 导出的 telemetry.json
+│       ├── common.py    # OTLP 通用解析（属性、时间、NDJSON）
+│       ├── service.py   # 解析并聚合 traces.json
+│       ├── metrics.py   # 解析 metrics.json 直方图与活跃请求
+│       ├── logs.py      # 解析 logs.json 日志记录
+│       └── router.py    # /api/analytics/{site,metrics,logs}
+├── otel/data/           # OpenTelemetry 导出的 traces / metrics / logs
 ├── workspace/           # 各项目的工作目录（已 gitignore）
 └── chat.db              # 运行时生成的 SQLite 文件（已 gitignore）
 ```

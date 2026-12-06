@@ -1,3 +1,4 @@
+// 站点分析包含概览、接口、调用追踪、指标与日志五个子页面。
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 
@@ -63,6 +64,18 @@ const router = createRouter({
               name: 'analytics-traces',
               component: () => import('../views/workspace/analytics/AnalyticsTraces.vue'),
               meta: { title: '站点分析 · 调用追踪' },
+            },
+            {
+              path: 'metrics',
+              name: 'analytics-metrics',
+              component: () => import('../views/workspace/analytics/AnalyticsMetrics.vue'),
+              meta: { title: '站点分析 · 指标' },
+            },
+            {
+              path: 'logs',
+              name: 'analytics-logs',
+              component: () => import('../views/workspace/analytics/AnalyticsLogs.vue'),
+              meta: { title: '站点分析 · 日志' },
             },
           ],
         },

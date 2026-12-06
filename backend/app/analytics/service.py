@@ -1,18 +1,26 @@
-"""OpenTelemetry 遥测文件分析：把导出的 spans 聚合成站点指标。"""
+"""OpenTelemetry 调用链分析：把 traces.json 中的 spans 聚合成站点指标。"""
 
-import json
-import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from app.analytics.common import (
+    KIND_LABELS,
+    attributes_of,
+    count_items,
+    first_resource_attributes,
+    is_error_status,
+    percentile,
+    read_batches,
+    round_metric,
+    sdk_from,
+    to_datetime,
+)
 from app.analytics.schemas import (
     AnalyticsMeta,
-    AnalyticsSdk,
     AnalyticsSummary,
-    CountItem,
     RouteStat,
     SeriesPoint,
     SiteAnalytics,
@@ -21,20 +29,11 @@ from app.analytics.schemas import (
     TraceSummary,
 )
 
-TELEMETRY_PATH = Path(__file__).resolve().parents[2] / "otel" / "data" / "telemetry.json"
-SOURCE_LABEL = "otel/data/telemetry.json"
+TRACES_PATH = Path(__file__).resolve().parents[2] / "otel" / "data" / "traces.json"
+SOURCE_LABEL = "otel/data/traces.json"
 
 # 时间线最多拆成约 18 个桶，避免小数据量时图表只剩一根柱子。
 SERIES_BUCKETS = 18
-
-_KIND_LABELS = {
-    0: "unspecified",
-    1: "internal",
-    2: "server",
-    3: "client",
-    4: "producer",
-    5: "consumer",
-}
 
 
 @dataclass
@@ -54,96 +53,38 @@ class ParsedSpan:
         return (self.end_ns - self.start_ns) / 1_000_000
 
 
-def _attribute_value(value: dict[str, Any]) -> Any:
-    """解析 OTLP JSON 的 AnyValue（intValue 等数值在 JSON 中是字符串）。"""
-    if "stringValue" in value:
-        return value["stringValue"]
-    if "intValue" in value:
-        return int(value["intValue"])
-    if "doubleValue" in value:
-        return float(value["doubleValue"])
-    if "boolValue" in value:
-        return bool(value["boolValue"])
-    if "arrayValue" in value:
-        return [_attribute_value(item) for item in value["arrayValue"].get("values", [])]
-    if "kvlistValue" in value:
-        return {
-            item["key"]: _attribute_value(item["value"])
-            for item in value["kvlistValue"].get("values", [])
-        }
-    if "bytesValue" in value:
-        return value["bytesValue"]
-    return None
-
-
-def _attributes(items: list[dict[str, Any]] | None) -> dict[str, Any]:
-    return {item["key"]: _attribute_value(item["value"]) for item in items or []}
-
-
-def _to_datetime(timestamp_ns: int) -> datetime:
-    seconds, remainder = divmod(timestamp_ns, 1_000_000_000)
-    return datetime.fromtimestamp(seconds, tz=timezone.utc).replace(
-        microsecond=remainder // 1_000
-    )
-
-
-def _is_error_status(status: dict[str, Any]) -> bool:
-    code = status.get("code")
-    return code in (2, "2", "ERROR", "STATUS_CODE_ERROR")
-
-
 def _load(path: Path) -> tuple[list[ParsedSpan], dict[str, Any], datetime]:
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as exc:
-        raise FileNotFoundError(f"遥测数据文件不存在：{path.name}") from exc
-    except json.JSONDecodeError as exc:
-        raise ValueError(str(exc)) from exc
-
-    resource_spans = payload.get("resourceSpans") if isinstance(payload, dict) else None
-    if not resource_spans:
-        raise ValueError("文件中没有 resourceSpans 数据")
-
+    batches = read_batches(path)
     spans: list[ParsedSpan] = []
-    resource_attributes: dict[str, Any] = {}
 
-    for resource_span in resource_spans:
-        current_attributes = _attributes(
-            (resource_span.get("resource") or {}).get("attributes")
-        )
-        if not resource_attributes and current_attributes:
-            resource_attributes = current_attributes
-
-        for scope_span in resource_span.get("scopeSpans") or []:
-            for span in scope_span.get("spans") or []:
-                spans.append(
-                    ParsedSpan(
-                        trace_id=span["traceId"],
-                        span_id=span["spanId"],
-                        parent_span_id=span.get("parentSpanId"),
-                        name=span.get("name", "unknown"),
-                        kind=int(span.get("kind", 0)),
-                        start_ns=int(span["startTimeUnixNano"]),
-                        end_ns=int(span["endTimeUnixNano"]),
-                        attributes=_attributes(span.get("attributes")),
-                        status_code=2 if _is_error_status(span.get("status") or {}) else 0,
+    for payload in batches:
+        for resource_span in payload.get("resourceSpans") or []:
+            for scope_span in resource_span.get("scopeSpans") or []:
+                for span in scope_span.get("spans") or []:
+                    spans.append(
+                        ParsedSpan(
+                            trace_id=span["traceId"],
+                            span_id=span["spanId"],
+                            parent_span_id=span.get("parentSpanId"),
+                            name=span.get("name", "unknown"),
+                            kind=int(span.get("kind", 0)),
+                            start_ns=int(span["startTimeUnixNano"]),
+                            end_ns=int(span["endTimeUnixNano"]),
+                            attributes=attributes_of(span.get("attributes")),
+                            status_code=2 if is_error_status(span.get("status") or {}) else 0,
+                        )
                     )
-                )
 
-    return spans, resource_attributes, datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+    if not batches:
+        raise ValueError("文件中没有 resourceSpans 数据")
+    if not spans:
+        raise ValueError("遥测文件中没有 span 数据")
 
-
-def _percentile(values: list[float], percent: float) -> float:
-    if not values:
-        return 0.0
-    ordered = sorted(values)
-    index = max(0, math.ceil(percent / 100 * len(ordered)) - 1)
-    return ordered[index]
-
-
-def _round(value: float, digits: int = 3) -> float:
-    rounded = round(value, digits)
-    return 0.0 if rounded == 0 else rounded
+    return (
+        spans,
+        first_resource_attributes(batches),
+        datetime.fromtimestamp(path.stat().st_mtime, timezone.utc),
+    )
 
 
 def _route_of(span: ParsedSpan) -> str:
@@ -191,10 +132,10 @@ def _trace_summary(trace_id: str, spans: list[ParsedSpan]) -> TraceSummary:
             span_id=item.span_id,
             parent_span_id=item.parent_span_id,
             name=item.name,
-            kind=_KIND_LABELS.get(item.kind, "internal"),
+            kind=KIND_LABELS.get(item.kind, "internal"),
             depth=_span_depth(item, by_id, depth_cache),
-            start_offset_ms=_round(max(0.0, (item.start_ns - root.start_ns) / 1_000_000)),
-            duration_ms=_round(item.duration_ms),
+            start_offset_ms=round_metric(max(0.0, (item.start_ns - root.start_ns) / 1_000_000)),
+            duration_ms=round_metric(item.duration_ms),
             attributes=item.attributes,
         )
         for item in ordered
@@ -208,18 +149,11 @@ def _trace_summary(trace_id: str, spans: list[ParsedSpan]) -> TraceSummary:
         path=str(root.attributes.get("url.path") or _route_of(root)),
         status=status,
         error=status >= 500 or root.status_code == 2,
-        start=_to_datetime(root.start_ns),
-        duration_ms=_round(root.duration_ms),
+        start=to_datetime(root.start_ns),
+        duration_ms=round_metric(root.duration_ms),
         span_count=len(ordered),
         spans=trace_spans,
     )
-
-
-def _count_items(counter: Counter[str]) -> list[CountItem]:
-    return [
-        CountItem(label=label, count=count)
-        for label, count in sorted(counter.items(), key=lambda item: (-item[1], item[0]))
-    ]
 
 
 def _build_series(
@@ -234,7 +168,7 @@ def _build_series(
         offset_ms = (span.start_ns - window_start_ns) / 1_000_000
         buckets[max(0, int(offset_ms // bucket_width))].append(span)
 
-    window_start = _to_datetime(window_start_ns)
+    window_start = to_datetime(window_start_ns)
     points: list[SeriesPoint] = []
     for index in range(max(buckets) + 1):
         items = buckets.get(index, [])
@@ -249,17 +183,15 @@ def _build_series(
                     if int(item.attributes.get("http.response.status_code") or 0) >= 500
                     or item.status_code == 2
                 ),
-                avg_ms=_round(sum(durations) / len(durations)) if durations else 0.0,
-                max_ms=_round(max(durations)) if durations else 0.0,
+                avg_ms=round_metric(sum(durations) / len(durations)) if durations else 0.0,
+                max_ms=round_metric(max(durations)) if durations else 0.0,
             )
         )
     return points
 
 
-def get_site_analytics(path: Path = TELEMETRY_PATH) -> SiteAnalytics:
+def get_site_analytics(path: Path = TRACES_PATH) -> SiteAnalytics:
     spans, resource_attributes, updated_at = _load(path)
-    if not spans:
-        raise ValueError("遥测文件中没有 span 数据")
 
     roots = [span for span in spans if span.kind == 2]
     if not roots:
@@ -315,12 +247,12 @@ def get_site_analytics(path: Path = TELEMETRY_PATH) -> SiteAnalytics:
                     if int(item.attributes.get("http.response.status_code") or 0) >= 500
                     or item.status_code == 2
                 ),
-                avg_ms=_round(sum(durations) / len(durations)),
-                p50_ms=_round(_percentile(durations, 50)),
-                p95_ms=_round(_percentile(durations, 95)),
-                min_ms=_round(min(durations)),
-                max_ms=_round(max(durations)),
-                statuses=_count_items(route_statuses),
+                avg_ms=round_metric(sum(durations) / len(durations)),
+                p50_ms=round_metric(percentile(durations, 50)),
+                p95_ms=round_metric(percentile(durations, 95)),
+                min_ms=round_metric(min(durations)),
+                max_ms=round_metric(max(durations)),
+                statuses=count_items(route_statuses),
             )
         )
     routes.sort(key=lambda item: (-item.count, -item.avg_ms, item.route))
@@ -334,9 +266,11 @@ def get_site_analytics(path: Path = TELEMETRY_PATH) -> SiteAnalytics:
         SpanStat(
             name=name,
             count=len(durations),
-            avg_ms=_round(sum(durations) / len(durations)),
-            max_ms=_round(max(durations)),
-            share=_round(sum(durations) / total_internal_ms * 100) if total_internal_ms else 0.0,
+            avg_ms=round_metric(sum(durations) / len(durations)),
+            max_ms=round_metric(max(durations)),
+            share=round_metric(sum(durations) / total_internal_ms * 100)
+            if total_internal_ms
+            else 0.0,
         )
         for name, durations in breakdown_groups.items()
     ]
@@ -354,17 +288,12 @@ def get_site_analytics(path: Path = TELEMETRY_PATH) -> SiteAnalytics:
         meta=AnalyticsMeta(
             service_name=str(resource_attributes.get("service.name") or "unknown"),
             instance_id=str(resource_attributes.get("service.instance.id") or ""),
-            sdk=AnalyticsSdk(
-                language=str(resource_attributes.get("telemetry.sdk.language") or ""),
-                name=str(resource_attributes.get("telemetry.sdk.name") or ""),
-                version=str(resource_attributes.get("telemetry.sdk.version") or ""),
-                auto_version=resource_attributes.get("telemetry.auto.version"),
-            ),
+            sdk=sdk_from(resource_attributes),
             source=SOURCE_LABEL,
             updated_at=updated_at,
-            window_start=_to_datetime(window_start_ns),
-            window_end=_to_datetime(window_end_ns),
-            window_ms=_round(window_ms),
+            window_start=to_datetime(window_start_ns),
+            window_end=to_datetime(window_end_ns),
+            window_ms=round_metric(window_ms),
         ),
         summary=AnalyticsSummary(
             requests=request_count,
@@ -373,17 +302,17 @@ def get_site_analytics(path: Path = TELEMETRY_PATH) -> SiteAnalytics:
             internal_spans=len(internal_spans),
             routes=len(route_groups),
             errors=errors,
-            success_rate=_round(success_rate, 2),
-            avg_ms=_round(sum(root_durations) / len(root_durations)),
-            p50_ms=_round(_percentile(root_durations, 50)),
-            p95_ms=_round(_percentile(root_durations, 95)),
-            max_ms=_round(max(root_durations)),
-            requests_per_second=_round(
+            success_rate=round_metric(success_rate, 2),
+            avg_ms=round_metric(sum(root_durations) / len(root_durations)),
+            p50_ms=round_metric(percentile(root_durations, 50)),
+            p95_ms=round_metric(percentile(root_durations, 95)),
+            max_ms=round_metric(max(root_durations)),
+            requests_per_second=round_metric(
                 request_count / (window_ms / 1000) if window_ms > 0 else 0.0, 2
             ),
         ),
-        methods=_count_items(methods),
-        statuses=_count_items(statuses),
+        methods=count_items(methods),
+        statuses=count_items(statuses),
         routes=routes,
         series=_build_series(roots, window_start_ns, window_ms),
         span_breakdown=span_breakdown,

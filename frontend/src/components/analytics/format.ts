@@ -55,3 +55,14 @@ export function statusTone(status: number): 'ok' | 'warn' | 'error' | 'muted' {
   if (status >= 200 && status < 400) return 'ok'
   return 'muted'
 }
+
+export type SeverityTone = 'error' | 'warn' | 'info' | 'debug' | 'muted'
+
+export function severityTone(severity: string): SeverityTone {
+  const label = severity.toUpperCase()
+  if (label === 'ERROR' || label === 'FATAL') return 'error'
+  if (label === 'WARN' || label === 'WARNING') return 'warn'
+  if (label === 'INFO' || label === 'NOTICE') return 'info'
+  if (label === 'DEBUG' || label === 'TRACE') return 'debug'
+  return 'muted'
+}
