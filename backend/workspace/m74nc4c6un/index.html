@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>1024 · 数字合并小游戏</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-box">
+        <h1>1024</h1>
+        <p class="sub">合并数字，冲击 <strong>1024</strong>！</p>
+      </div>
+      <div class="scores">
+        <div class="score-card">
+          <span class="label">得分</span>
+          <span id="score">0</span>
+        </div>
+        <div class="score-card">
+          <span class="label">最高分</span>
+          <span id="best">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <p class="hint">⌨️ 方向键 / WASD　📱 滑动屏幕</p>
+      <button id="new-game" class="btn">新游戏</button>
+    </div>
+
+    <div class="board" id="board">
+      <div class="grid-bg" id="grid-bg"></div>
+      <div class="tile-layer" id="tile-layer"></div>
+
+      <div class="overlay" id="overlay">
+        <div class="overlay-text" id="overlay-text">🎉 你赢了！</div>
+        <div class="overlay-btns">
+          <button id="continue-btn" class="btn">继续挑战</button>
+          <button id="retry-btn" class="btn btn-light">重新开始</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="foot">相同数字相撞即可合并 · 合成 1024 获胜</footer>
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>

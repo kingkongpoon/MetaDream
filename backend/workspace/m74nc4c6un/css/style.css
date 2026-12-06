@@ -1,0 +1,177 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gap: 10px;
+  --board-bg: #bbada0;
+  --cell-bg: rgba(238, 228, 218, 0.35);
+  --text-dark: #776e65;
+  --text-light: #f9f6f2;
+}
+
+body {
+  font-family: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #faf8ef;
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap { width: min(92vw, 440px); }
+
+/* 顶部 */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.title-box h1 {
+  font-size: 52px;
+  line-height: 1;
+  color: #edc22e;
+  text-shadow: 1px 2px 0 rgba(119, 110, 101, .25);
+}
+.sub { font-size: 13px; margin-top: 6px; }
+
+.scores { display: flex; gap: 8px; }
+.score-card {
+  background: var(--board-bg);
+  color: var(--text-light);
+  border-radius: 6px;
+  padding: 8px 14px;
+  min-width: 72px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+}
+.score-card .label { font-size: 11px; color: #eee4da; }
+.score-card span:last-child { font-size: 20px; font-weight: bold; }
+
+/* 工具栏 */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.hint { font-size: 12px; color: #a89b8e; }
+
+.btn {
+  background: #8f7a66;
+  color: var(--text-light);
+  border: none;
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn:hover { background: #9f8b77; }
+.btn-light { background: #b0a294; }
+.btn-light:hover { background: #c0b2a4; }
+
+/* 棋盘 */
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--board-bg);
+  border-radius: 10px;
+  padding: var(--gap);
+  touch-action: none;
+  user-select: none;
+}
+
+.grid-bg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+}
+.grid-cell {
+  background: var(--cell-bg);
+  border-radius: 6px;
+}
+
+.tile-layer { position: absolute; inset: var(--gap); }
+
+.tile {
+  position: absolute;
+  width: calc((100% - 3 * var(--gap)) / 4);
+  height: calc((100% - 3 * var(--gap)) / 4);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: clamp(20px, 7vw, 34px);
+  transition: transform .12s ease-in-out;
+  background: #eee4da;
+  color: var(--text-dark);
+}
+
+.tile.new { animation: appear .18s ease; }
+.tile.merged { animation: pop .18s ease; }
+
+@keyframes appear {
+  from { scale: 0; }
+  to { scale: 1; }
+}
+@keyframes pop {
+  0% { scale: 1; }
+  50% { scale: 1.18; }
+  100% { scale: 1; }
+}
+
+/* 数字配色 */
+.tile-2    { background: #eee4da; }
+.tile-4    { background: #ede0c8; }
+.tile-8    { background: #f2b179; color: var(--text-light); }
+.tile-16   { background: #f59563; color: var(--text-light); }
+.tile-32   { background: #f67c5f; color: var(--text-light); }
+.tile-64   { background: #f65e3b; color: var(--text-light); }
+.tile-128  { background: #edcf72; color: var(--text-light); font-size: clamp(18px, 6vw, 30px); }
+.tile-256  { background: #edcc61; color: var(--text-light); font-size: clamp(18px, 6vw, 30px); }
+.tile-512  { background: #edc850; color: var(--text-light); font-size: clamp(18px, 6vw, 30px); box-shadow: 0 0 14px rgba(243, 215, 116, .5); }
+.tile-1024 { background: #edc22e; color: var(--text-light); font-size: clamp(15px, 5vw, 25px); box-shadow: 0 0 18px rgba(243, 215, 116, .7); }
+.tile-super { background: #3c3a32; color: var(--text-light); font-size: clamp(13px, 4.5vw, 22px); }
+
+/* 结算遮罩 */
+.overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: rgba(238, 228, 218, 0.78);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  z-index: 10;
+  animation: fadein .4s ease;
+}
+.overlay.show { display: flex; }
+.overlay.win { background: rgba(237, 194, 46, 0.6); }
+.overlay.win .overlay-text { color: #f9f6f2; }
+
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+.overlay-text {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--text-dark);
+}
+.overlay-btns { display: flex; gap: 10px; }
+
+.foot {
+  text-align: center;
+  font-size: 12px;
+  color: #a89b8e;
+  margin-top: 14px;
+}

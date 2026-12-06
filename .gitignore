@@ -1,7 +1,5 @@
 # 本地编辑器与工具配置
 .trae/
-.vscode/
-.idea/
 
 # 操作系统生成文件
 .DS_Store

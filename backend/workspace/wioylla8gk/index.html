@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>慕光 MUGUANG · 무광 — Vintage Womenswear</title>
+<meta name="description" content="慕光 MUGUANG 무광 — 复古女装品牌，面向韩国市场的时光衣橱。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- 顶部公告条 -->
+<div class="announce">
+  <span data-i18n="announce">韩国全境免运费 · 新会员首单 9 折</span>
+</div>
+
+<!-- 导航 -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">慕光</span>
+      <span class="brand-latin">MUGUANG <em>·</em> 무광</span>
+    </a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#story" data-i18n="nav_story">品牌故事</a>
+      <a href="#collection" data-i18n="nav_collection">本季系列</a>
+      <a href="#lookbook" data-i18n="nav_lookbook">造型辑</a>
+      <a href="#contact" data-i18n="nav_contact">联系我们</a>
+    </nav>
+    <div class="header-right">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button data-lang="zh">中文</button>
+        <button data-lang="en">EN</button>
+        <button data-lang="ko">한국어</button>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-bg" style="background-image:url('images/hero.jpg')"></div>
+  <div class="hero-veil"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow" data-i18n="hero_eyebrow">EST. 1988 · SEOUL</p>
+    <h1 class="hero-title" data-i18n="hero_title">把旧时光，穿在身上</h1>
+    <p class="hero-sub" data-i18n="hero_sub">慕光，为怀念慢时代的女子而作的复古衣橱</p>
+    <div class="hero-actions">
+      <a href="#collection" class="btn btn-solid" data-i18n="hero_cta1">浏览本季系列</a>
+      <a href="#story" class="btn btn-ghost" data-i18n="hero_cta2">品牌故事</a>
+    </div>
+  </div>
+  <div class="hero-scroll">◦ ◦ ◦</div>
+</section>
+
+<!-- 装饰跑马灯 -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>MUGUANG · 무광 · 慕光 · VINTAGE WOMENSWEAR · SLOW FASHION · SINCE 1988 ·&nbsp;</span>
+    <span>MUGUANG · 무광 · 慕光 · VINTAGE WOMENSWEAR · SLOW FASHION · SINCE 1988 ·&nbsp;</span>
+  </div>
+</div>
+
+<!-- 品牌故事 -->
+<section class="story section" id="story">
+  <div class="container story-grid">
+    <div class="story-images reveal">
+      <img src="images/story1.jpg" alt="MUGUANG atelier" class="story-img-main">
+      <img src="images/story2.jpg" alt="MUGUANG boutique" class="story-img-sub">
+      <div class="story-stamp">EST.<br>1988</div>
+    </div>
+    <div class="story-text reveal">
+      <p class="section-eyebrow" data-i18n="story_eyebrow">品牌故事</p>
+      <h2 class="section-title" data-i18n="story_title">一间从旧时光里<br>走来的裁缝铺</h2>
+      <p data-i18n="story_p1">慕光诞生于对旧时代的眷恋：泛黄的照片、老电影的裙摆、母亲衣橱里那件舍不得扔的针织衫。我们相信，衣服不只是布料，而是可以穿在身上的记忆。</p>
+      <p data-i18n="story_p2">每一季，我们从 60–90 年代的剪裁中汲取灵感，选用天然面料与小批量工艺，在首尔的工作室里慢慢打磨。不追潮流，只做经得起时间的衣服。</p>
+      <div class="story-sign">— MUGUANG Atelier, Seoul</div>
+    </div>
+  </div>
+</section>
+
+<!-- 商品系列 -->
+<section class="collection section" id="collection">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="section-eyebrow" data-i18n="col_eyebrow">2025 秋冬</p>
+      <h2 class="section-title" data-i18n="col_title">本季系列 · 旧日信笺</h2>
+      <p class="section-desc" data-i18n="col_desc">八件单品，写给旧时光的八封信。点击查看细节与购买咨询。</p>
+    </div>
+    <div class="product-grid" id="productGrid"><!-- JS 渲染 --></div>
+  </div>
+</section>
+
+<!-- Lookbook -->
+<section class="lookbook section" id="lookbook">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="section-eyebrow" data-i18n="look_eyebrow">造型辑</p>
+      <h2 class="section-title" data-i18n="look_title">首尔的秋天，慢慢穿</h2>
+    </div>
+    <div class="look-grid">
+      <figure class="look-item look-tall reveal">
+        <img src="images/look1.jpg" alt="Lookbook 01">
+        <figcaption><span>LOOK 01</span><em data-i18n="look_cap1">圣水洞的午后</em></figcaption>
+      </figure>
+      <figure class="look-item reveal">
+        <img src="images/look2.jpg" alt="Lookbook 02">
+        <figcaption><span>LOOK 02</span><em data-i18n="look_cap2">旧书店与针织衫</em></figcaption>
+      </figure>
+      <blockquote class="look-quote reveal">
+        <p data-i18n="look_quote">“流行会过去，<br>风格会留下。”</p>
+        <cite>— MUGUANG</cite>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- 品牌价值 -->
+<section class="values section">
+  <div class="container values-grid">
+    <div class="value-card reveal">
+      <div class="value-icon">✦</div>
+      <h3 data-i18n="val1_t">天然面料</h3>
+      <p data-i18n="val1_p">羊毛、棉麻与真丝，触得到的旧时光质感。</p>
+    </div>
+    <div class="value-card reveal">
+      <div class="value-icon">❋</div>
+      <h3 data-i18n="val2_t">小批量制作</h3>
+      <p data-i18n="val2_p">每款限量制作，拒绝快时尚的浪费与雷同。</p>
+    </div>
+    <div class="value-card reveal">
+      <div class="value-icon">✉</div>
+      <h3 data-i18n="val3_t">韩国直邮</h3>
+      <p data-i18n="val3_p">首尔工作室直发，全韩免运费，支持全球配送。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 联系 / 订阅 -->
+<section class="contact section" id="contact">
+  <div class="container contact-inner reveal">
+    <p class="section-eyebrow" data-i18n="ct_eyebrow">保持联络</p>
+    <h2 class="section-title" data-i18n="ct_title">订阅慕光的季节信笺</h2>
+    <p class="section-desc" data-i18n="ct_desc">新品上架、造型灵感与会员专属折扣，每月一封，绝不打扰。</p>
+    <form class="subscribe" id="subscribeForm">
+      <input type="email" required id="subscribeEmail" data-i18n-ph="ct_placeholder" placeholder="输入你的邮箱地址">
+      <button type="submit" class="btn btn-solid" data-i18n="ct_btn">订阅</button>
+    </form>
+    <p class="subscribe-msg" id="subscribeMsg"></p>
+    <div class="contact-links">
+      <span>Instagram @muguang.seoul</span>
+      <span>hello@muguang.kr</span>
+      <span data-i18n="ct_addr">首尔特别市城东区圣水洞</span>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">慕光 <span>MUGUANG · 무광</span></div>
+    <p class="footer-note" data-i18n="ft_note">© 2025 MUGUANG Atelier. 展示图片来自 Unsplash，正式上线前请替换为品牌实拍图。</p>
+  </div>
+</footer>
+
+<!-- 商品详情弹窗 -->
+<div class="modal" id="productModal" aria-hidden="true">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-panel">
+    <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+    <div class="modal-img"><img id="modalImg" src="" alt=""></div>
+    <div class="modal-info">
+      <p class="modal-cat" id="modalCat"></p>
+      <h3 id="modalName"></h3>
+      <p class="modal-price" id="modalPrice"></p>
+      <p class="modal-desc" id="modalDesc"></p>
+      <ul class="modal-meta" id="modalMeta"></ul>
+      <a class="btn btn-solid modal-cta" id="modalCta" href="mailto:hello@muguang.kr" data-i18n="modal_cta">咨询购买</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

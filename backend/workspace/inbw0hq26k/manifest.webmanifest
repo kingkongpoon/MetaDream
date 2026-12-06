@@ -1,0 +1,28 @@
+{
+  "name": "蛇蛇 Snake · 打开即玩的贪吃蛇",
+  "short_name": "蛇蛇",
+  "description": "免下载免注册的网页版贪吃蛇，手机滑动即可操作，本地记录最高分。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1019",
+  "theme_color": "#0f1420",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -83,6 +83,4 @@ vscode插件
 SQLTools
 SQLite
 SQLTols SQLite
-npm install sqlite3@5.1.7 && $(exit 0) 
-
-https://free.aliyun.com/?spm=5176.42028462.J_cRUBKTZ4VS3tFv4FV4TQv.d_0_0_1.2e07154aj2FGEi&spm=&scm=20140722.M_ecs.P_141.ID_ecs-OR_rec-V_1-MO_3127-ST_16541-PA_se@1024672269&product=1351,1353,1914,1864,1832&crowd=personal
+npm install sqlite3@5.1.7 && $(exit 0)

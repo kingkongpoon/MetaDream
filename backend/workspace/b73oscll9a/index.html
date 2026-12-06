@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GameHub · 游戏资讯与推荐</title>
+  <meta name="description" content="GameHub - 发现好游戏：精选推荐、评分榜单、最新资讯">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="logo" href="#top">🎮 Game<span>Hub</span></a>
+      <nav class="nav-links">
+        <a href="#featured">精选推荐</a>
+        <a href="#games">游戏库</a>
+        <a href="#ranking">评分榜</a>
+        <a href="#news">资讯</a>
+      </nav>
+      <div class="search-box">
+        <input id="searchInput" type="text" placeholder="搜索游戏…">
+        <span class="search-icon">🔍</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <p class="hero-tag">本周编辑推荐</p>
+        <h1>发现你的下一款<br><em>心动游戏</em></h1>
+        <p class="hero-desc">精选全球好游戏，真实评分 + 深度评测 + 一手资讯，帮你告别游戏荒。</p>
+        <div class="hero-actions">
+          <a href="#games" class="btn btn-primary">浏览游戏库</a>
+          <a href="#ranking" class="btn btn-ghost">查看评分榜 →</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong id="statGames">0</strong><span>收录游戏</span></div>
+          <div><strong>6</strong><span>游戏分类</span></div>
+          <div><strong>每日</strong><span>资讯更新</span></div>
+        </div>
+      </div>
+      <div class="hero-card" id="heroCard"><!-- JS 渲染本周焦点游戏 --></div>
+    </div>
+  </section>
+
+  <!-- 精选推荐 -->
+  <section class="section" id="featured">
+    <div class="container">
+      <div class="section-head">
+        <h2>✨ 精选推荐</h2>
+        <p>编辑亲测，值得一玩</p>
+      </div>
+      <div class="featured-grid" id="featuredGrid"></div>
+    </div>
+  </section>
+
+  <!-- 游戏库 -->
+  <section class="section" id="games">
+    <div class="container">
+      <div class="section-head">
+        <h2>🕹️ 游戏库</h2>
+        <p>按分类筛选，点击卡片查看详情</p>
+      </div>
+      <div class="filter-tabs" id="filterTabs"></div>
+      <div class="game-grid" id="gameGrid"></div>
+      <p class="empty-tip" id="emptyTip" hidden>没有找到匹配的游戏，换个关键词试试？</p>
+    </div>
+  </section>
+
+  <!-- 评分榜 -->
+  <section class="section section-alt" id="ranking">
+    <div class="container">
+      <div class="section-head">
+        <h2>🏆 评分排行榜</h2>
+        <p>综合玩家口碑与编辑评分</p>
+      </div>
+      <ol class="ranking-list" id="rankingList"></ol>
+    </div>
+  </section>
+
+  <!-- 资讯 -->
+  <section class="section" id="news">
+    <div class="container">
+      <div class="section-head">
+        <h2>📰 最新资讯</h2>
+        <p>行业动态 · 新游速递 · 版本更新</p>
+      </div>
+      <div class="news-grid" id="newsGrid"></div>
+    </div>
+  </section>
+
+  <!-- 订阅 -->
+  <section class="subscribe">
+    <div class="container subscribe-inner">
+      <div>
+        <h2>📬 订阅每周游戏精选</h2>
+        <p>每周一封邮件，把最值得玩的游戏送到你面前。</p>
+      </div>
+      <form id="subscribeForm" class="subscribe-form">
+        <input type="email" id="emailInput" placeholder="输入你的邮箱" required>
+        <button type="submit" class="btn btn-primary">订阅</button>
+      </form>
+    </div>
+    <p class="subscribe-msg" id="subscribeMsg"></p>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>🎮 GameHub · 发现好游戏</p>
+      <p class="footer-note">本站游戏资料与资讯仅供演示参考 · © 2025 GameHub</p>
+    </div>
+  </footer>
+
+  <!-- 游戏详情弹窗 -->
+  <div class="modal-mask" id="modalMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose" aria-label="关闭">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

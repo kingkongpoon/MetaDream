@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATOMU · Luxury Beauty</title>
+<meta name="description" content="ATOMU — Luxury skincare & makeup crafted for radiance. Discover our collection.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23121110'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%23c9a86a' stroke-width='2' transform='rotate(-30 32 32)'/%3E%3Ctext x='32' y='41' font-size='26' text-anchor='middle' fill='%23c9a86a' font-family='Georgia'%3EA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ===== Navigation ===== -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="#top" class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <ellipse cx="32" cy="32" rx="26" ry="11" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-30 32 32)"/>
+        <ellipse cx="32" cy="32" rx="26" ry="11" fill="none" stroke="currentColor" stroke-width="1" opacity=".45" transform="rotate(30 32 32)"/>
+        <circle cx="32" cy="32" r="4" fill="currentColor"/>
+        <circle cx="53" cy="20" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="brand-name" data-i18n="brand">ATOMU</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#collection" data-i18n="nav_collection">Collection</a>
+      <a href="#story" data-i18n="nav_story">Our Story</a>
+      <a href="#promise" data-i18n="nav_promise">Promise</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" aria-label="Switch language">
+        <span id="langLabel">中文</span>
+      </button>
+      <a href="#contact" class="btn btn-gold btn-sm nav-cta" data-i18n="nav_cta">Inquire</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<section class="hero" id="top">
+  <div class="hero-glow"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow reveal" data-i18n="hero_eyebrow">LUXURY BEAUTY · CRAFTED WITH SCIENCE</p>
+    <h1 class="reveal" data-i18n-html="hero_title">Where Radiance<br><em>Becomes Ritual</em></h1>
+    <p class="hero-sub reveal" data-i18n="hero_sub">Premium skincare and color cosmetics, formulated with rare actives and timeless elegance — for those who accept nothing less.</p>
+    <div class="hero-actions reveal">
+      <a href="#collection" class="btn btn-gold" data-i18n="hero_cta1">Explore Collection</a>
+      <a href="#story" class="btn btn-ghost" data-i18n="hero_cta2">Our Story</a>
+    </div>
+    <div class="hero-stats reveal">
+      <div><strong>28+</strong><span data-i18n="stat1">Countries Served</span></div>
+      <div><strong>96%</strong><span data-i18n="stat2">Natural-Origin Ingredients</span></div>
+      <div><strong>0</strong><span data-i18n="stat3">Animal Testing</span></div>
+    </div>
+  </div>
+  <div class="hero-orb" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <radialGradient id="orbG" cx="35%" cy="30%">
+          <stop offset="0%" stop-color="#f3e3c3"/>
+          <stop offset="45%" stop-color="#c9a86a"/>
+          <stop offset="100%" stop-color="#3a2f1d"/>
+        </radialGradient>
+      </defs>
+      <circle cx="200" cy="200" r="150" fill="url(#orbG)"/>
+      <ellipse cx="200" cy="200" rx="190" ry="60" fill="none" stroke="#c9a86a" stroke-width="1.2" opacity=".6" transform="rotate(-24 200 200)"/>
+      <circle cx="368" cy="128" r="6" fill="#e9d5a8"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ===== Marquee ===== -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- ===== Collection ===== -->
+<section class="section" id="collection">
+  <div class="container">
+    <p class="eyebrow center reveal" data-i18n="col_eyebrow">THE COLLECTION</p>
+    <h2 class="center reveal" data-i18n="col_title">Signature Formulas</h2>
+    <p class="section-sub center reveal" data-i18n="col_sub">Six icons. One philosophy: efficacy without compromise.</p>
+    <div class="filters reveal" id="filters"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+</section>
+
+<!-- ===== Story ===== -->
+<section class="section story" id="story">
+  <div class="container story-inner">
+    <div class="story-visual reveal" aria-hidden="true">
+      <svg viewBox="0 0 420 480">
+        <defs>
+          <linearGradient id="sv1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2a2620"/><stop offset="100%" stop-color="#171512"/>
+          </linearGradient>
+          <linearGradient id="sv2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e9d5a8"/><stop offset="100%" stop-color="#a8853f"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="480" rx="18" fill="url(#sv1)"/>
+        <circle cx="210" cy="180" r="110" fill="none" stroke="#c9a86a" stroke-width="1" opacity=".5"/>
+        <ellipse cx="210" cy="180" rx="150" ry="48" fill="none" stroke="#c9a86a" stroke-width="1" opacity=".7" transform="rotate(-22 210 180)"/>
+        <rect x="180" y="120" width="60" height="130" rx="10" fill="url(#sv2)"/>
+        <rect x="192" y="96" width="36" height="30" rx="5" fill="#121110" stroke="#c9a86a"/>
+        <circle cx="330" cy="132" r="5" fill="#e9d5a8"/>
+        <text x="210" y="330" text-anchor="middle" fill="#c9a86a" font-family="Georgia" font-size="30" letter-spacing="8">ATOMU</text>
+        <text x="210" y="362" text-anchor="middle" fill="#8a7a5c" font-family="Georgia" font-size="12" letter-spacing="4">MAISON DE BEAUTÉ</text>
+        <line x1="120" y1="392" x2="300" y2="392" stroke="#c9a86a" stroke-width=".6" opacity=".6"/>
+      </svg>
+    </div>
+    <div class="story-text">
+      <p class="eyebrow reveal" data-i18n="story_eyebrow">OUR STORY</p>
+      <h2 class="reveal" data-i18n-html="story_title">The Atom of<br><em>True Beauty</em></h2>
+      <p class="reveal" data-i18n="story_p1">ATOMU was born from a simple belief: beauty begins at the smallest particle. Like the atom — invisible yet full of energy — the finest ingredients work quietly, transforming skin from within.</p>
+      <p class="reveal" data-i18n="story_p2">We partner with laboratories in France and Switzerland, sourcing rare botanicals and clinically proven actives. Every formula is refined through hundreds of iterations before it earns the ATOMU name.</p>
+      <div class="story-sign reveal">
+        <span class="sign-line"></span>
+        <span data-i18n="story_sign">Maison ATOMU · Est. for the world</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Promise ===== -->
+<section class="section" id="promise">
+  <div class="container">
+    <p class="eyebrow center reveal" data-i18n="pr_eyebrow">THE ATOMU PROMISE</p>
+    <h2 class="center reveal" data-i18n="pr_title">Luxury, Held to a Higher Standard</h2>
+    <div class="promise-grid">
+      <div class="promise-card reveal">
+        <div class="promise-icon">✦</div>
+        <h3 data-i18n="pr1_t">Clean Formulas</h3>
+        <p data-i18n="pr1_d">Free from parabens, sulfates and mineral oils. EU & FDA compliant ingredient standards.</p>
+      </div>
+      <div class="promise-card reveal">
+        <div class="promise-icon">❋</div>
+        <h3 data-i18n="pr2_t">Cruelty-Free</h3>
+        <p data-i18n="pr2_d">Never tested on animals. Vegan-friendly options across the entire collection.</p>
+      </div>
+      <div class="promise-card reveal">
+        <div class="promise-icon">◈</div>
+        <h3 data-i18n="pr3_t">Clinically Proven</h3>
+        <p data-i18n="pr3_d">Dermatologist-tested efficacy. Visible results backed by independent studies.</p>
+      </div>
+      <div class="promise-card reveal">
+        <div class="promise-icon">✧</div>
+        <h3 data-i18n="pr4_t">Global Delivery</h3>
+        <p data-i18n="pr4_d">Insured worldwide shipping with elegant, sustainable packaging in every order.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Contact / Inquiry ===== -->
+<section class="section contact" id="contact">
+  <div class="container contact-inner">
+    <div class="contact-text">
+      <p class="eyebrow reveal" data-i18n="ct_eyebrow">GET IN TOUCH</p>
+      <h2 class="reveal" data-i18n-html="ct_title">Begin Your<br><em>ATOMU Journey</em></h2>
+      <p class="reveal" data-i18n="ct_sub">Wholesale, private label or personal inquiries — our concierge team replies within 24 hours.</p>
+      <a class="wa-btn reveal" id="waLink" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.3.2.5.1.7-.1l1-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+        <span data-i18n="ct_wa">Chat on WhatsApp</span>
+      </a>
+      <p class="contact-mail reveal">✉&nbsp; <span id="mailText"></span></p>
+    </div>
+    <form class="contact-form reveal" id="inquiryForm">
+      <label><span data-i18n="f_name">Your Name</span>
+        <input type="text" name="name" required data-i18n-ph="f_name_ph" placeholder="Jane Doe">
+      </label>
+      <label><span data-i18n="f_email">Email</span>
+        <input type="email" name="email" required placeholder="jane@example.com">
+      </label>
+      <label><span data-i18n="f_product">Interested In</span>
+        <select name="product" id="productSelect"></select>
+      </label>
+      <label><span data-i18n="f_msg">Message</span>
+        <textarea name="message" rows="4" data-i18n-ph="f_msg_ph" placeholder="Tell us about your needs — retail, wholesale or collaboration…"></textarea>
+      </label>
+      <button type="submit" class="btn btn-gold btn-block" data-i18n="f_submit">Send Inquiry</button>
+      <p class="form-note" data-i18n="f_note">Opens your email app with the inquiry pre-filled.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ===== Newsletter ===== -->
+<section class="newsletter">
+  <div class="container newsletter-inner reveal">
+    <h3 data-i18n="nl_title">Join the Inner Circle</h3>
+    <p data-i18n="nl_sub">Early access to launches and private offers. No noise, only beauty.</p>
+    <form class="nl-form" id="nlForm">
+      <input type="email" required data-i18n-ph="nl_ph" placeholder="Your email address">
+      <button class="btn btn-gold" type="submit" data-i18n="nl_btn">Subscribe</button>
+    </form>
+    <p class="nl-done" id="nlDone" hidden data-i18n="nl_done">✓ Welcome to the circle. See you in your inbox.</p>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-name" data-i18n="brand">ATOMU</span>
+      <p data-i18n="ft_tag">Maison de Beauté · Skincare & Color</p>
+    </div>
+    <div class="footer-links">
+      <a href="#collection" data-i18n="nav_collection">Collection</a>
+      <a href="#story" data-i18n="nav_story">Our Story</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+    </div>
+    <p class="footer-copy">© <span id="year"></span> ATOMU. <span data-i18n="ft_rights">All rights reserved.</span></p>
+  </div>
+</footer>
+
+<!-- WhatsApp floating button -->
+<a class="wa-float" id="waFloat" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.3.2.5.1.7-.1l1-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.2.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+</a>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
