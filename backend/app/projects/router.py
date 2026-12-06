@@ -1,5 +1,7 @@
+import re
+
 from fastapi import APIRouter, File, Query, Response, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from app.projects import service
 from app.projects.schemas import (
@@ -11,6 +13,54 @@ from app.projects.schemas import (
 )
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
+
+# 沙箱预览禁用部分同源 API，提供安全的内存存储和 Service Worker 兼容层。
+PREVIEW_SANDBOX_SHIM = """<script>
+(() => {
+  function memoryStorage() {
+    const data = new Map();
+    return {
+      get length() { return data.size; },
+      key(index) { return [...data.keys()][index] ?? null; },
+      getItem(key) {
+        const name = String(key);
+        return data.has(name) ? data.get(name) : null;
+      },
+      setItem(key, value) { data.set(String(key), String(value)); },
+      removeItem(key) { data.delete(String(key)); },
+      clear() { data.clear(); },
+    };
+  }
+
+  for (const name of ["localStorage", "sessionStorage"]) {
+    try {
+      window[name];
+    } catch {
+      Object.defineProperty(window, name, {
+        configurable: true,
+        value: memoryStorage(),
+      });
+    }
+  }
+
+  try {
+    navigator.serviceWorker;
+  } catch {
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: {
+        controller: null,
+        ready: new Promise(() => {}),
+        register: () => Promise.resolve({ scope: document.baseURI }),
+        getRegistration: () => Promise.resolve(undefined),
+        getRegistrations: () => Promise.resolve([]),
+        addEventListener() {},
+        removeEventListener() {},
+      },
+    });
+  }
+})();
+</script>"""
 
 
 @router.post("", response_model=ProjectOut, status_code=status.HTTP_201_CREATED)
@@ -71,11 +121,21 @@ def delete_project_upload(project_id: str, file_name: str) -> Response:
 @router.api_route(
     "/{project_id}/preview/{file_path:path}",
     methods=["GET", "HEAD"],
-    response_class=FileResponse,
+    response_class=Response,
 )
-def preview_project_file(project_id: str, file_path: str = "") -> FileResponse:
+def preview_project_file(project_id: str, file_path: str = "") -> Response:
     path = service.get_preview_file(project_id, file_path)
-    return FileResponse(path, headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store"}
+    if path.suffix.lower() not in {".html", ".htm"}:
+        return FileResponse(path, headers=headers)
+
+    html = path.read_text(encoding="utf-8", errors="replace")
+    head = re.search(r"<head(?:\s[^>]*)?>", html, flags=re.IGNORECASE)
+    if head:
+        html = f"{html[:head.end()]}{PREVIEW_SANDBOX_SHIM}{html[head.end():]}"
+    else:
+        html = PREVIEW_SANDBOX_SHIM + html
+    return HTMLResponse(html, headers=headers)
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)

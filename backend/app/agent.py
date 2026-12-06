@@ -49,7 +49,9 @@ async def stream_agent(
     history: Iterable[tuple[str, str]], project_id: str
 ) -> AsyncIterator[tuple[str, str]]:
     """流式返回模型的思考过程与正式回复文本。"""
-    async for event in get_agent(project_id).astream_events(
+    agent = get_agent(project_id)
+    print(f"[model-call] role=llm model={get_settings().llm.model}", flush=True)
+    async for event in agent.astream_events(
         {"messages": build_messages(history)}, version="v2"
     ):
         if event.get("event") != "on_chat_model_stream":
@@ -71,7 +73,9 @@ async def stream_agent(
 
 def run_agent(history: Iterable[tuple[str, str]], project_id: str) -> str:
     """携带完整历史运行一次 agent，返回 assistant 回复文本。"""
-    result = get_agent(project_id).invoke({"messages": build_messages(history)})
+    agent = get_agent(project_id)
+    print(f"[model-call] role=llm model={get_settings().llm.model}", flush=True)
+    result = agent.invoke({"messages": build_messages(history)})
     reply = extract_text(result["messages"][-1].content).strip()
     if not reply:
         raise ValueError("模型返回了空回复")

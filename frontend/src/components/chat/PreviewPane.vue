@@ -623,7 +623,7 @@ onBeforeUnmount(() => {
               :src="previewUrl"
               title="项目 HTML 预览"
               class="preview-pane__frame"
-              sandbox="allow-same-origin allow-scripts allow-forms"
+              sandbox="allow-scripts allow-forms"
             ></iframe>
             <span v-if="device === 'mobile'" class="preview-stage__notch"></span>
           </div>

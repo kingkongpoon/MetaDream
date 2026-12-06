@@ -3,13 +3,11 @@ import mimetypes
 from functools import lru_cache
 from typing import Any
 
-from langchain.agents import create_agent
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 
-from app.agent_tools import build_tools
 from app.config import ModelConfig, get_settings
-from app.prompts import multimodal_system_prompt, vision_system_prompt
+from app.prompts import MULTIMODAL_PROMPT, VISION_PROMPT
 from app.workspace import resolve_in_workspace
 
 
@@ -33,19 +31,19 @@ def build_chat_model(config: ModelConfig) -> ChatOpenAI:
     )
 
 
-def _role_config(role: str) -> tuple[ModelConfig | None, Any]:
+def _role_config(role: str) -> tuple[ModelConfig | None, str]:
     settings = get_settings()
     if role == "vision":
-        return settings.vision, vision_system_prompt
+        return settings.vision, VISION_PROMPT
     if role == "multimodal":
-        return settings.multimodal, multimodal_system_prompt
+        return settings.multimodal, MULTIMODAL_PROMPT
     raise ValueError(f"未知的 agent 角色：{role}")
 
 
-@lru_cache(maxsize=64)
-def get_role_agent(role: str, project_id: str):
-    """按角色与项目构建子 agent，工具绑定到该项目的工作目录。"""
-    config, middleware = _role_config(role)
+@lru_cache(maxsize=2)
+def _get_role_model(role: str) -> tuple[ChatOpenAI, str]:
+    """按角色构建独立的图文对话模型，不启动可循环调用工具的子 Agent。"""
+    config, system_prompt = _role_config(role)
     label = ROLE_LABELS[role]
     if config is None:
         raise AgentNotConfiguredError(
@@ -61,11 +59,7 @@ def get_role_agent(role: str, project_id: str):
         f"[agent] role={role} model={config.model} base_url={config.base_url}",
         flush=True,
     )
-    return create_agent(
-        build_chat_model(config),
-        tools=build_tools(project_id),
-        middleware=[middleware],
-    )
+    return build_chat_model(config), system_prompt
 
 
 def extract_text(content: Any) -> str:
@@ -104,6 +98,8 @@ def run_role_agent(
     else:
         message = HumanMessage(content=task)
 
-    result = get_role_agent(role, project_id).invoke({"messages": [message]})
-    reply = extract_text(result["messages"][-1].content).strip()
+    model, system_prompt = _get_role_model(role)
+    print(f"[model-call] role={role} model={model.model_name}", flush=True)
+    response = model.invoke([SystemMessage(content=system_prompt), message])
+    reply = extract_text(response.content).strip()
     return reply or "（模型返回了空回复）"
