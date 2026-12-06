@@ -1,7 +1,6 @@
 .venv/
 __pycache__/
 *.py[cod]
-.env
 
 # SQLite：只提交 chat.db，忽略 WAL/SHM 等临时文件
 *.db
