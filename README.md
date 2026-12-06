@@ -33,6 +33,10 @@ pip install uv
 
 uv sync
 uv run uvicorn main:app --reload --port 8000
+
+nohup uv run uvicorn main:app --host 0.0.0.0 --port 8000 > uvicorn.log 2>&1 &
+
+
 文档：http://127.0.0.1:8000/docs
 主要改动
 - backend/main.py：FastAPI app，OpenAI 客户端改为懒加载，避免 import/启动时发起请求；上游异常返回 502。
