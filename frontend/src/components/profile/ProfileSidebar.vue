@@ -16,6 +16,7 @@ const navItems = [
   { label: '首页', icon: 'home', to: '/dashboard' },
   { label: '资源', icon: 'layers', to: '/resources' },
   { label: '项目', icon: 'folder', to: '/projects' },
+  { label: '站点分析', icon: 'trend', to: '/analytics' },
   { label: '定时任务', icon: 'clock', to: '/tasks' },
 ] as const
 </script>

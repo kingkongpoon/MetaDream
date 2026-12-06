@@ -6,3 +6,5 @@ __pycache__/
 *.db
 !chat.db
 *.db-*
+
+otel/

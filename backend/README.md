@@ -71,6 +71,41 @@ curl -X POST http://127.0.0.1:8000/api/chat \
 
 浏览器跨域默认允许 Vite 开发地址（`http://localhost:5173`、`http://127.0.0.1:5173`），可用 `CORS_ORIGINS` 覆盖。
 
+### 站点分析
+
+`GET /api/analytics/site`
+
+读取 `backend/otel/data/telemetry.json`（OpenTelemetry 导出的 OTLP JSON），聚合为工作台「站点分析」页面所需的数据。每次请求都会重新读取文件，前端点击「刷新」即可拿到最新内容。
+
+```bash
+curl http://127.0.0.1:8000/api/analytics/site
+```
+
+**数据来源**
+
+- 遥测文件由 OpenTelemetry 自动埋点导出，典型 span 包括：
+  - HTTP 服务端 span（`kind=2`）：记录 `http.request.method`、`http.route`、`url.path`、`http.response.status_code`、`server.address` 等属性。
+  - FastAPI 内部 span：`fastapi.dependencies`、`fastapi.endpoint`、`fastapi.serialization`，用于还原调用链耗时构成。
+- 文件路径固定为 `backend/otel/data/telemetry.json`；`backend/otel/` 已在 `.gitignore` 中，需要单独放置导出文件。
+- 后端不需要额外的 OpenTelemetry Python 依赖，仅使用标准库解析 JSON。
+
+**聚合内容**
+
+| 字段 | 说明 |
+| --- | --- |
+| `meta` | 服务名、实例 ID、SDK/自动埋点版本、文件更新时间、采集窗口 |
+| `summary` | 请求数、trace 数、span 数、接口数、错误数、成功率、平均 / P50 / P95 / 最大延迟、每秒请求数 |
+| `series` | 按采集窗口切成约 18 个时间桶，返回每桶请求数、错误数、平均与最大延迟 |
+| `routes` | 按「HTTP 方法 + 路由」聚合的请求数、错误数、平均 / P50 / P95 / 最小 / 最大延迟与状态码分布 |
+| `span_breakdown` | 内部 span 按名称汇总的次数、平均 / 最大耗时与耗时占比 |
+| `traces` | 调用链列表；每条包含根请求信息与 span 瀑布数据（层级、相对起点、耗时、OTLP 属性） |
+
+- 请求数、延迟和状态码只统计 HTTP 服务端 span；内部 span 不重复计数。
+- 成功率 = `(请求数 - 错误数) / 请求数`；状态码 ≥ 500 或 span status 为 ERROR 记为错误。
+- 延迟分位采用 nearest-rank 方式计算。
+- 文件不存在返回 `404`，JSON 无法解析或无有效 span 返回 `422`。
+- 没有独立数据库或缓存：`telemetry.json` 是唯一数据源，适合演示和离线分析；实时采集、时间范围筛选与历史留存暂未实现。
+
 ## 对话工作区（workspace）
 
 每个项目对应 `backend/workspace/<project_id>/` 目录，新建项目时自动创建。
@@ -115,11 +150,16 @@ backend/
 │   │   ├── schemas.py   # 聊天请求/响应模型
 │   │   ├── service.py   # 对话编排：建项目、读写历史、调用 Agent
 │   │   └── router.py    # POST /api/chat
-│   └── projects/
-│       ├── schemas.py   # 项目与消息模型
-│       ├── repository.py# 项目、消息的 SQLite 读写
-│       ├── service.py   # 项目查询/删除
-│       └── router.py    # /api/projects 路由
+│   ├── projects/
+│   │   ├── schemas.py   # 项目与消息模型
+│   │   ├── repository.py# 项目、消息的 SQLite 读写
+│   │   ├── service.py   # 项目查询/删除
+│   │   └── router.py    # /api/projects 路由
+│   └── analytics/
+│       ├── schemas.py   # 站点分析响应模型
+│       ├── service.py   # 解析并聚合 OTLP spans
+│       └── router.py    # GET /api/analytics/site
+├── otel/data/           # OpenTelemetry 导出的 telemetry.json
 ├── workspace/           # 各项目的工作目录（已 gitignore）
 └── chat.db              # 运行时生成的 SQLite 文件（已 gitignore）
 ```

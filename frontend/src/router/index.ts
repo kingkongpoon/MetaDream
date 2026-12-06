@@ -38,6 +38,35 @@ const router = createRouter({
           meta: { title: '项目' },
         },
         {
+          path: 'analytics',
+          component: () => import('../views/workspace/AnalyticsView.vue'),
+          meta: { title: '站点分析' },
+          children: [
+            {
+              path: '',
+              redirect: { name: 'analytics-overview' },
+            },
+            {
+              path: 'overview',
+              name: 'analytics-overview',
+              component: () => import('../views/workspace/analytics/AnalyticsOverview.vue'),
+              meta: { title: '站点分析 · 概览' },
+            },
+            {
+              path: 'endpoints',
+              name: 'analytics-endpoints',
+              component: () => import('../views/workspace/analytics/AnalyticsEndpoints.vue'),
+              meta: { title: '站点分析 · 接口' },
+            },
+            {
+              path: 'traces',
+              name: 'analytics-traces',
+              component: () => import('../views/workspace/analytics/AnalyticsTraces.vue'),
+              meta: { title: '站点分析 · 调用追踪' },
+            },
+          ],
+        },
+        {
           path: 'tasks',
           name: 'tasks',
           component: () => import('../views/workspace/TasksView.vue'),
