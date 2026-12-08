@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>橙意外卖 · 多商家外卖平台</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="page-bg"></div>
+
+  <div class="phone-shell">
+    <!-- ========== 首页 ========== -->
+    <section class="page active" id="page-home">
+      <header class="home-header">
+        <div class="location-bar">
+          <button class="location-btn" data-action="edit-address">
+            <span class="loc-pin">📍</span>
+            <span id="homeAddress">橙意大厦 · 科技园店</span>
+            <span class="loc-arrow">›</span>
+          </button>
+          <button class="orders-entry" data-action="go-orders">🧾 订单</button>
+        </div>
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="text" placeholder="搜索商家、美食" autocomplete="off" />
+          <button class="search-btn" data-action="do-search">搜索</button>
+        </div>
+      </header>
+
+      <div class="home-body">
+        <!-- 轮播 -->
+        <div class="banner-wrap">
+          <div class="banner-track" id="bannerTrack"></div>
+          <div class="banner-dots" id="bannerDots"></div>
+        </div>
+
+        <!-- 分类 -->
+        <div class="category-grid" id="categoryGrid"></div>
+
+        <!-- 优惠横幅 -->
+        <div class="promo-bar">
+          <div class="promo-item">
+            <span class="promo-emoji">🧧</span>
+            <div class="promo-text"><b>新客立减 15 元</b><small>首单专享大额红包</small></div>
+          </div>
+          <div class="promo-item">
+            <span class="promo-emoji">🛵</span>
+            <div class="promo-text"><b>满 30 免配送费</b><small>部分商家专享</small></div>
+          </div>
+        </div>
+
+        <!-- 排序筛选 -->
+        <div class="filter-bar" id="filterBar"></div>
+
+        <!-- 商家列表 -->
+        <div class="shop-list" id="shopList"></div>
+        <div class="empty-box" id="shopEmpty" hidden>
+          <div class="empty-emoji">🍽️</div>
+          <div class="empty-text">没有找到相关商家，换个关键词试试～</div>
+        </div>
+        <div class="home-footer">— 已经到底啦 —</div>
+      </div>
+    </section>
+
+    <!-- ========== 店铺页 ========== -->
+    <section class="page" id="page-shop">
+      <header class="simple-header">
+        <button class="icon-btn" data-action="back-home">‹</button>
+        <div class="header-title" id="shopHeaderName">店铺</div>
+        <button class="icon-btn" data-action="open-cart">🛒</button>
+      </header>
+
+      <div class="shop-hero" id="shopHero"></div>
+
+      <div class="shop-main">
+        <nav class="menu-nav" id="menuNav"></nav>
+        <div class="menu-list" id="menuList"></div>
+      </div>
+
+      <div class="cart-bar" id="cartBar"></div>
+    </section>
+
+    <!-- ========== 结算页 ========== -->
+    <section class="page" id="page-checkout">
+      <header class="simple-header">
+        <button class="icon-btn" data-action="back-shop">‹</button>
+        <div class="header-title">确认订单</div>
+        <span style="width:32px"></span>
+      </header>
+      <div class="checkout-body" id="checkoutBody"></div>
+      <div class="checkout-footer" id="checkoutFooter"></div>
+    </section>
+
+    <!-- ========== 订单页 ========== -->
+    <section class="page" id="page-orders">
+      <header class="simple-header">
+        <button class="icon-btn" data-action="back-home">‹</button>
+        <div class="header-title">我的订单</div>
+        <span style="width:32px"></span>
+      </header>
+      <div class="orders-body" id="ordersBody"></div>
+    </section>
+  </div>
+
+  <!-- 购物车弹层 -->
+  <div class="mask" id="cartMask" data-action="close-cart"></div>
+  <div class="cart-panel" id="cartPanel"></div>
+
+  <!-- 地址弹窗 -->
+  <div class="mask" id="addrMask" data-action="close-address"></div>
+  <div class="dialog" id="addrDialog">
+    <div class="dialog-title">收货地址</div>
+    <div class="dialog-body">
+      <label class="field"><span>联系人</span><input id="addrName" type="text" placeholder="收货人姓名" /></label>
+      <label class="field"><span>手机号</span><input id="addrPhone" type="text" placeholder="联系电话" /></label>
+      <label class="field"><span>收货地址</span><input id="addrDetail" type="text" placeholder="详细地址" /></label>
+    </div>
+    <div class="dialog-actions">
+      <button class="dialog-btn ghost" data-action="close-address">取消</button>
+      <button class="dialog-btn" data-action="save-address">保存地址</button>
+    </div>
+  </div>
+
+  <!-- 支付弹窗 -->
+  <div class="mask" id="payMask" data-action="close-pay"></div>
+  <div class="dialog" id="payDialog">
+    <div class="dialog-title">确认支付</div>
+    <div class="pay-amount">¥<span id="payAmount">0</span></div>
+    <div class="pay-tip">模拟支付，不会真实扣款</div>
+    <button class="dialog-btn" data-action="confirm-pay">确认支付</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

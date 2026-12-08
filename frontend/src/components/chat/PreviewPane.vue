@@ -274,6 +274,19 @@ const activeTab = computed(
 const activeTabIsImage = computed(
   () => !!activeTab.value && IMAGE_EXTENSIONS.test(activeTab.value.path),
 )
+const activeTabIsVideo = computed(
+  () => !!activeTab.value && ASSET_EXTENSIONS.video.test(activeTab.value.path),
+)
+const activeTabIsAudio = computed(
+  () => !!activeTab.value && ASSET_EXTENSIONS.audio.test(activeTab.value.path),
+)
+
+// 记录浏览器无法解码的媒体文件，给出可操作的提示（例如 HEVC / H.265）。
+const mediaErrorPath = ref('')
+
+function onMediaError(path: string) {
+  mediaErrorPath.value = path
+}
 
 const LANGUAGE_PATTERNS: Array<[RegExp, string]> = [
   [/\.(html?|vue)$/i, 'xml'],
@@ -333,7 +346,13 @@ async function loadTab(tab: OpenFileTab) {
   tab.content = ''
   tab.error = ''
 
-  if (IMAGE_EXTENSIONS.test(tab.path)) return
+  if (
+    IMAGE_EXTENSIONS.test(tab.path) ||
+    ASSET_EXTENSIONS.video.test(tab.path) ||
+    ASSET_EXTENSIONS.audio.test(tab.path)
+  ) {
+    return
+  }
 
   const record = files.value.find((file) => file.path === tab.path)
   if (record && record.size > MAX_TEXT_PREVIEW) {
@@ -530,6 +549,10 @@ watch(
     if (value === 'code' || value === 'assets') ensureFiles()
   },
 )
+
+watch(activePath, () => {
+  mediaErrorPath.value = ''
+})
 
 onBeforeUnmount(() => {
   if (copiedTimer) clearTimeout(copiedTimer)
@@ -793,6 +816,29 @@ onBeforeUnmount(() => {
                 :src="fileUrl(activeTab.path)"
                 :alt="activeTab.path"
               />
+              <template v-else-if="activeTabIsVideo || activeTabIsAudio">
+                <video
+                  v-if="activeTabIsVideo"
+                  class="code-view__media"
+                  :src="fileUrl(activeTab.path)"
+                  controls
+                  playsinline
+                  preload="metadata"
+                  @error="onMediaError(activeTab.path)"
+                ></video>
+                <audio
+                  v-else
+                  class="code-view__audio"
+                  :src="fileUrl(activeTab.path)"
+                  controls
+                  preload="metadata"
+                  @error="onMediaError(activeTab.path)"
+                ></audio>
+                <p v-if="mediaErrorPath === activeTab.path" class="code-view__media-hint">
+                  当前浏览器无法解码该媒体文件，可能使用了 HEVC / H.265 等不支持的编码。
+                  转换为 H.264（视频）或 AAC（音频）后即可预览。
+                </p>
+              </template>
               <pre
                 v-else-if="activeTab.content"
                 class="code-view__pre"
@@ -857,6 +903,8 @@ onBeforeUnmount(() => {
                   preload="metadata"
                   muted
                   playsinline
+                  controls
+                  @click.stop
                 ></video>
                 <span v-else class="assets-card__badge">
                   <ProfileIcon
@@ -1137,6 +1185,34 @@ onBeforeUnmount(() => {
   border-radius: 8px;
   object-fit: contain;
   background: rgba(255, 255, 255, 0.04);
+}
+
+.code-view__media {
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 48px);
+  margin: 20px 16px 0;
+  align-self: flex-start;
+  border-radius: 8px;
+  background: #000;
+  object-fit: contain;
+}
+
+.code-view__audio {
+  width: calc(100% - 32px);
+  max-width: 560px;
+  margin: 20px 16px 0;
+  align-self: flex-start;
+}
+
+.code-view__media-hint {
+  margin: 10px 16px 20px;
+  padding: 9px 12px;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.08);
+  font-size: 12px;
+  line-height: 1.7;
+  color: #fcd34d;
 }
 
 .code-view__tabs {

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>羊了个羊 · 三消小游戏</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-wrap">
+    <header class="top-bar">
+      <h1>🐑 羊了个羊</h1>
+      <p class="subtitle">点击卡牌放入槽位，集齐 3 张相同即可消除</p>
+    </header>
+
+    <div id="board" class="board"></div>
+
+    <div class="slot-area">
+      <div id="slot" class="slot"></div>
+    </div>
+
+    <div class="tools">
+      <button id="btn-undo" class="tool-btn">↩️ 撤回 <span class="badge" id="undo-count">3</span></button>
+      <button id="btn-pop" class="tool-btn">📤 移出 <span class="badge" id="pop-count">3</span></button>
+      <button id="btn-shuffle" class="tool-btn">🔀 洗牌 <span class="badge" id="shuffle-count">1</span></button>
+      <button id="btn-restart" class="tool-btn restart">🔄 重开</button>
+    </div>
+
+    <div id="overlay" class="overlay hidden">
+      <div class="result-card">
+        <div id="result-emoji" class="result-emoji">🎉</div>
+        <div id="result-text" class="result-text">通关啦！</div>
+        <button id="btn-again" class="again-btn">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
